@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<!--Created by Stan Pieklo and Claude AI Sonet 5.5 on 9/27/26;updated 12/12/26 adding disclaimer and home button-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cisco CCNA Cybersecurity Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #071316;
+    --bg-deep: #040d0f;
+    --panel: #0f2229;
+    --panel-border: #1c3841;
+    --panel-hover: #143039;
+    --panel-played: #0a1519;
+    --amber: #ffb627;
+    --amber-dim: #7a5f22;
+    --cyan: #2dd4bf;
+    --cyan-dim: #144943;
+    --text: #eaf4f2;
+    --text-dim: #5f7b81;
+    --text-mid: #9fb8bd;
+    --danger: #e2634f;
+    --radius: 10px;
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100%;
+    background-image:
+      linear-gradient(rgba(45,212,191,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,212,191,0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-attachment: fixed;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  #app {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 4px 16px;
+    background: linear-gradient(var(--bg) 78%, transparent);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 0.02em;
+  }
+
+  .brand .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+
+  .btn {
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text-mid);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--text); background: var(--panel-hover); }
+  .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .home-link { display: inline-block; text-decoration: none; }
+
+  .btn-amber {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+  }
+  .btn-amber:hover { border-color: var(--amber); }
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .team-card {
+    flex: 1 1 160px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .team-card input.team-name {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    width: 100%;
+    padding: 0;
+  }
+  .team-card input.team-name:focus-visible { outline: 1px solid var(--cyan); border-radius: 3px; }
+
+  .team-score {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--amber);
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .team-remove {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .team-remove:hover { color: var(--danger); }
+
+  .add-team {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+
+  /* ---------- Board ---------- */
+  .board-wrap {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 8px;
+    min-width: 780px;
+  }
+
+  .category-head {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--amber);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cell {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--cyan);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 22px 10px;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .cell:hover:not(.played) {
+    background: var(--panel-hover);
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+  .cell:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .cell.played {
+    color: var(--text-dim);
+    background: var(--panel-played);
+    cursor: default;
+    border-style: dashed;
+  }
+
+  .cell.played .check {
+    font-size: 15px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+
+  .board-footer {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* ---------- Question overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 9, 11, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    text-align: center;
+  }
+
+  .card .tag {
+    font-family: var(--font-mono);
+    color: var(--amber);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .card .question {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .card .answer {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 19px;
+    line-height: 1.5;
+    padding: 16px;
+    background: var(--cyan-dim);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    display: none;
+  }
+  .card .answer.shown { display: block; }
+
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .award-row {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .award-row.shown { display: flex; }
+
+  .award-row .btn { border-color: var(--panel-border); }
+  .award-row .btn:hover { border-color: var(--amber); color: var(--amber); }
+
+  .back-btn {
+    margin-top: 4px;
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    text-align: center;
+    padding: 70px 16px 30px;
+  }
+  .intro .kicker {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  .intro p {
+    color: var(--text-mid);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 30px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 18px; }
+    .card .question { font-size: 19px; }
+  }
+
+  .site-footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 32px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-mid);
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<footer class="site-footer">
+  <p>This site is an independent educational resource. It is not affiliated with, sponsored by, or endorsed by Cisco. Cisco CCNA is a trademark of Cisco Systems, Inc. All other trademarks belong to their respective owners.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = ["Security Concepts", "Security Monitoring", "Host-Based Analysis", "Network Intrusion Analysis", "Policies & Procedures"];
+  var VALUES = [100, 200, 300, 400, 500];
+
+  var DATA = {
+    "Security Concepts": {
+      100: { q: "What is a weakness in a system that could be exploited called?", a: "A vulnerability." },
+      200: { q: "What term describes the code or technique used to take advantage of a vulnerability?", a: "An exploit." },
+      300: { q: "What access model denies all traffic or access by default unless explicitly permitted?", a: "Default deny." },
+      400: { q: "What principle limits a user or process to only the access it needs to function?", a: "The principle of least privilege." },
+      500: { q: "What knowledge base categorizes real-world attacker tactics and techniques used across the industry?", a: "The MITRE ATT&CK framework." }
+    },
+    "Security Monitoring": {
+      100: { q: "What tool captures and stores raw network packets for later analysis?", a: "A packet capture tool (e.g., Wireshark, PCAP)." },
+      200: { q: "What system centralizes log collection and correlation to detect threats across an organization?", a: "A SIEM (Security Information and Event Management) system." },
+      300: { q: "What term describes network activity that deviates from an established baseline?", a: "An anomaly." },
+      400: { q: "What technology summarizes network conversations (source, destination, ports, volume) without capturing full packet content?", a: "NetFlow." },
+      500: { q: "What term describes an alert that incorrectly flags benign activity as malicious?", a: "A false positive." }
+    },
+    "Host-Based Analysis": {
+      100: { q: "What type of endpoint tool monitors and blocks malicious activity on a host in real time?", a: "An EDR (Endpoint Detection and Response) tool." },
+      200: { q: "What term describes a running instance of a program on a host?", a: "A process." },
+      300: { q: "What Windows feature stores system, security, and application activity logs?", a: "Windows Event Log." },
+      400: { q: "What term describes malware that changes its own code to evade signature-based detection?", a: "Polymorphic malware." },
+      500: { q: "What technique identifies malware by observing its behavior in an isolated environment rather than its file signature?", a: "Dynamic analysis (sandboxing)." }
+    },
+    "Network Intrusion Analysis": {
+      100: { q: "What technique examines packet headers and payloads to identify the source, destination, and type of traffic?", a: "Packet analysis (deep packet inspection)." },
+      200: { q: "What term describes traffic from a compromised internal host communicating with an attacker's external server?", a: "Command-and-control (C2) traffic." },
+      300: { q: "What reconnaissance technique probes a target for open ports and running services?", a: "Port scanning." },
+      400: { q: "What network behavior \u2014 large or unusual outbound transfers \u2014 often signals a possible data breach?", a: "Data exfiltration." },
+      500: { q: "What process links multiple related security events together into a single incident timeline?", a: "Event correlation." }
+    },
+    "Policies & Procedures": {
+      100: { q: "What document defines acceptable use of company IT systems and resources by employees?", a: "An Acceptable Use Policy (AUP)." },
+      200: { q: "What is the first phase of the incident response lifecycle?", a: "Preparation." },
+      300: { q: "What incident response phase focuses on restoring systems to normal operation?", a: "Recovery." },
+      400: { q: "What document gives analysts step-by-step guidance for responding to a specific type of incident?", a: "A runbook (incident response playbook)." },
+      500: { q: "What regulation requires organizations to protect the personal data and privacy of EU citizens?", a: "GDPR (General Data Protection Regulation)." }
+    }
+  };
+
+  var STORAGE_KEY = "cybersecurity-trivia-state-v1";
+
+  function loadState() {
+    var fallback = { started: false, played: {}, teams: [{ name: "Team 1", score: 0 }, { name: "Team 2", score: 0 }] };
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return fallback;
+      if (!parsed.teams || !parsed.teams.length) parsed.teams = fallback.teams;
+      if (!parsed.played) parsed.played = {};
+      return parsed;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // storage unavailable; game still works for this session
+    }
+  }
+
+  var state = loadState();
+  var current = null; // { cat, val }
+
+  var app = document.getElementById("app");
+
+  function cellKey(cat, val) { return cat + "::" + val; }
+
+  function allPlayed() {
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      for (var v = 0; v < VALUES.length; v++) {
+        if (!state.played[cellKey(CATEGORIES[c], VALUES[v])]) return false;
+      }
+    }
+    return true;
+  }
+
+  function render() {
+    if (!state.started) {
+      renderIntro();
+    } else {
+      renderBoard();
+    }
+  }
+
+  function renderIntro() {
+    app.innerHTML =
+      '<div class="intro">' +
+        '<p style="margin:0 0 18px;"><a class="btn home-link" href="https://cybit-prof.github.io/">&larr; Home</a></p>' +
+        '<div class="kicker">Cisco Cybersecurity (200-201 CBROPS)</div>' +
+        '<h1>Cybersecurity Associate Trivia</h1>' +
+        '<p>Five domains, five point values each. Pick a square, think it through before revealing, then head back to the board &mdash; answered squares stay marked so everyone can see what\u2019s left.</p>' +
+        '<button class="btn btn-amber" id="start-btn" style="font-size:15px; padding:12px 22px;">Start game</button>' +
+      '</div>';
+    document.getElementById("start-btn").addEventListener("click", function () {
+      state.started = true;
+      saveState();
+      render();
+    });
+  }
+
+  function renderBoard() {
+    var html = '<div class="topbar">' +
+        '<div class="brand"><span class="kicker">Cisco Cybersecurity</span><span class="title">Trivia Board</span></div>' +
+        '<div class="topbar-actions">' +
+          '<a class="btn home-link" href="https://cybit-prof.github.io/">&larr; Home</a>' +
+          '<button class="btn" id="reset-btn">Reset game</button>' +
+        '</div>' +
+      '</div>';
+
+    html += '<div class="scoreboard" id="scoreboard"></div>';
+
+    html += '<div class="board-wrap"><div class="board">';
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      html += '<div class="category-head">' + escapeHtml(CATEGORIES[c]) + '</div>';
+    }
+    for (var v = 0; v < VALUES.length; v++) {
+      for (var c2 = 0; c2 < CATEGORIES.length; c2++) {
+        var cat = CATEGORIES[c2], val = VALUES[v];
+        var played = !!state.played[cellKey(cat, val)];
+        html += '<button class="cell' + (played ? ' played' : '') + '" ' +
+          'data-cat="' + escapeAttr(cat) + '" data-val="' + val + '"' +
+          (played ? ' aria-disabled="true"' : '') + '>' +
+          (played ? '<span class="check">Answered</span>' : val) +
+          '</button>';
+      }
+    }
+    html += '</div></div>';
+
+    html += '<div class="board-footer" id="progress-note"></div>';
+
+    html += '<div class="overlay hidden" id="overlay">' +
+      '<div class="card">' +
+        '<div class="tag" id="card-tag"></div>' +
+        '<div class="question" id="card-question"></div>' +
+        '<div class="answer" id="card-answer"></div>' +
+        '<div class="card-actions" id="reveal-row">' +
+          '<button class="btn btn-amber" id="reveal-btn">Reveal answer</button>' +
+        '</div>' +
+        '<div class="award-row" id="award-row"></div>' +
+        '<button class="btn back-btn" id="back-btn">Back to board</button>' +
+      '</div>' +
+    '</div>';
+
+    app.innerHTML = html;
+
+    renderScoreboard();
+    updateProgressNote();
+
+    document.getElementById("reset-btn").addEventListener("click", onReset);
+    document.querySelectorAll(".cell:not(.played)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openQuestion(btn.getAttribute("data-cat"), parseInt(btn.getAttribute("data-val"), 10));
+      });
+    });
+  }
+
+  function updateProgressNote() {
+    var note = document.getElementById("progress-note");
+    if (!note) return;
+    if (allPlayed()) {
+      note.textContent = "All 25 questions answered \u2014 check the scoreboard for the winner.";
+    } else {
+      var count = Object.keys(state.played).length;
+      note.textContent = count + " of 25 answered";
+    }
+  }
+
+  function renderScoreboard() {
+    var el = document.getElementById("scoreboard");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<div class="team-card">' +
+        '<input class="team-name" data-idx="' + i + '" value="' + escapeAttr(team.name) + '" aria-label="Team name">' +
+        '<span class="team-score">' + team.score + '</span>' +
+        (state.teams.length > 1 ? '<button class="team-remove" data-idx="' + i + '" title="Remove team" aria-label="Remove team">&times;</button>' : '') +
+        '</div>';
+    });
+    html += '<button class="btn add-team" id="add-team-btn">+ Add team</button>';
+    el.innerHTML = html;
+
+    el.querySelectorAll(".team-name").forEach(function (input) {
+      input.addEventListener("change", function () {
+        var idx = parseInt(input.getAttribute("data-idx"), 10);
+        state.teams[idx].name = input.value.trim() || ("Team " + (idx + 1));
+        saveState();
+      });
+    });
+    el.querySelectorAll(".team-remove").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams.splice(idx, 1);
+        saveState();
+        renderScoreboard();
+      });
+    });
+    var addBtn = document.getElementById("add-team-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (state.teams.length >= 6) return;
+        state.teams.push({ name: "Team " + (state.teams.length + 1), score: 0 });
+        saveState();
+        renderScoreboard();
+      });
+    }
+  }
+
+  function openQuestion(cat, val) {
+    current = { cat: cat, val: val };
+    var entry = DATA[cat][val];
+
+    document.getElementById("card-tag").textContent = cat + " \u2014 " + val;
+    document.getElementById("card-question").textContent = entry.q;
+
+    var answerEl = document.getElementById("card-answer");
+    answerEl.textContent = entry.a;
+    answerEl.classList.remove("shown");
+
+    document.getElementById("reveal-row").style.display = "flex";
+    var awardRow = document.getElementById("award-row");
+    awardRow.classList.remove("shown");
+    awardRow.innerHTML = "";
+
+    var overlay = document.getElementById("overlay");
+    overlay.classList.remove("hidden");
+
+    var revealBtn = document.getElementById("reveal-btn");
+    revealBtn.onclick = function () {
+      answerEl.classList.add("shown");
+      document.getElementById("reveal-row").style.display = "none";
+      buildAwardRow(val);
+    };
+
+    document.getElementById("back-btn").onclick = closeQuestion;
+  }
+
+  function buildAwardRow(val) {
+    var awardRow = document.getElementById("award-row");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<button class="btn award-btn" data-idx="' + i + '">+' + val + ' ' + escapeHtml(team.name) + '</button>';
+    });
+    html += '<button class="btn" id="no-score-btn">No score</button>';
+    awardRow.innerHTML = html;
+    awardRow.classList.add("shown");
+
+    awardRow.querySelectorAll(".award-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams[idx].score += val;
+        markPlayedAndClose();
+      });
+    });
+    document.getElementById("no-score-btn").addEventListener("click", markPlayedAndClose);
+  }
+
+  function markPlayedAndClose() {
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    closeQuestion();
+  }
+
+  function closeQuestion() {
+    // "Back to board" without scoring still marks the square played,
+    // so the board always reflects what's been shown.
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    document.getElementById("overlay").classList.add("hidden");
+    current = null;
+    renderBoard();
+  }
+
+  function onReset() {
+    if (!confirm("Reset the board and scores?")) return;
+    state = { started: true, played: {}, teams: state.teams.map(function (t) { return { name: t.name, score: 0 }; }) };
+    saveState();
+    render();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest(".home-link") : null;
+    if (!link || !state.started) return;
+    if (!confirm("Leave the game and return to the home page?\n\nYour progress is saved in this browser, but it will be lost if you clear your browser data or switch devices.")) {
+      e.preventDefault();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
